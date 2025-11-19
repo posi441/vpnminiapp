@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPN Selector & Certificate Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1c1e26;
+            color: white;
+            padding: 20px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .subscription-panel {
+            background-color: #2e3038;
+            padding: 15px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .subscription-panel p {
+            margin: 5px 0;
+        }
+
+        .subscription-panel .toggle-btn {
+            cursor: pointer;
+            color: #ffffff;
+            font-size: 20px;
+            margin-top: 10px;
+            padding: 5px;
+            background-color: #1a5abf;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .panel-details {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .status-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .status-container .status {
+            margin-left: 10px;
+            font-weight: bold;
+            color: #6edc6e;
+        }
+
+        .platform-selector {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .platform-selector select {
+            padding: 10px;
+            background-color: #2e3038;
+            color: white;
+            border: 1px solid #4c4f58;
+            border-radius: 5px;
+        }
+
+        .app-selector {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .app-selector button {
+            background-color: #3c434d;
+            color: white;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 20px;
+            margin: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .app-selector button:hover {
+            background-color: #3b4c56;
+        }
+
+        .instruction-container {
+            background-color: #2e3038;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 400px;
+            text-align: left;
+        }
+
+        .instruction-container h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .instruction-container p {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .install-button-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .install-button-container a button {
+            padding: 12px 24px;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .install-button-container a button:hover {
+            background-color: #45a049;
+        }
+
+        .footer {
+            margin-top: 20px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .footer button {
+            background-color: #00796b;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .footer button:hover {
+            background-color: #004d40;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Subscription and VPN Setup</h1>
+
+    <div class="subscription-panel" onclick="togglePanel()">
+        <p><strong>Subscription</strong></p>
+        <p><strong>awqc2x8n</strong></p>
+        <p>Истекает через месяц</p>
+        <button class="toggle-btn">⇓</button>
+        <div class="panel-details" id="panelDetails">
+            <p><strong>Имя пользователя:</strong> awqc2x8n</p>
+            <p><strong>Статус:</strong> Активна</p>
+            <p><strong>Истекает:</strong> 18.12.2025</p>
+            <p><strong>Трафик:</strong> 24.25 GiB / ∞</p>
+        </div>
+    </div>
+
+    <div class="status-container">
+        <span>✔</span><span class="status">Активен</span>
+    </div>
+
+    <div class="platform-selector">
+        <label for="platform">Выберите платформу: </label>
+        <select id="platform" onchange="updateAppOptions()">
+            <option value="iOS">iOS</option>
+            <option value="Android">Android</option>
+            <option value="macOS">macOS</option>
+            <option value="Windows">Windows</option>
+            <option value="Linux">Linux</option>
+        </select>
+    </div>
+
+    <div class="app-selector" id="appSelection">
+        <!-- Кнопки приложений появятся здесь -->
+    </div>
+
+    <div class="instruction-container" id="instructionContainer">
+        <h2>Инструкция по установке:</h2>
+        <p id="guideText"></p>
+        <div class="install-button-container">
+            <a id="installButton" href="" target="_blank">
+                <button>Перейти к установке</button>
+            </a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <button onclick="addSubscription()">Добавить подписку</button>
+    </div>
+
+    <script>
+        function togglePanel() {
+            var panel = document.getElementById("panelDetails");
+            var btn = document.querySelector(".toggle-btn");
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                btn.textContent = '⇓';
+            } else {
+                panel.style.display = 'block';
+                btn.textContent = '⇑';
+            }
+        }
+
+        function updateAppOptions() {
+            var platform = document.getElementById("platform").value;
+            var container = document.getElementById("appSelection");
+            container.innerHTML = '';
+
+            var apps = [];
+            if (platform === "iOS") {
+                apps = ["Happ", "Streisand"];
+            } else if (platform === "Android") {
+                apps = ["Happ", "Clash Meta"];
+            } else if (platform === "macOS") {
+                apps = ["Happ"];
+            } else if (platform === "Windows") {
+                apps = ["Happ", "Koala Clash", "Hiddify"];
+            } else if (platform === "Linux") {
+                apps = ["Koala Clash"];
+            }
+
+            apps.forEach(function(app) {
+                var btn = document.createElement("button");
+                btn.textContent = app;
+                btn.onclick = function(){ showInstallationGuide(app); };
+                container.appendChild(btn);
+            });
+        }
+
+        function showInstallationGuide(app) {
+            var platform = document.getElementById("platform").value;
+            var guideTextEl = document.getElementById("guideText");
+            var installBtn = document.getElementById("installButton");
+
+            guideTextEl.innerHTML = '';
+            installBtn.style.display = 'none';
+
+            if (platform === "Windows" && app === "Happ") {
+                guideTextEl.innerHTML = "1. Скачайте и установите Happ.<br>2. Откройте приложение и настройте VPN‑соединение.";
+                installBtn.href = "https://release-assets.githubusercontent.com/github-production-release-asset/920984934/9fd8098b-609c-4c7b-bf9c-38cce02f1941?sp=r&sv=2018-11-09&sr=b&spr=https&se=2025-11-18T23%3A15%3A44Z&rscd=attachment%3B+filename%3Dsetup‑Happ.x86.exe&rsct=application%2Foctet-stream";
+                installBtn.style.display = 'inline-block';
+            } else if (platform === "Windows" && app === "Koala Clash") {
+                guideTextEl.innerHTML = "1. Скачайте Koala Clash.<br>2. Установите и затем настройте соединение.";
+                installBtn.href = "https://github.com/coolcoala/clash-verge-rev-lite/releases";
+                installBtn.style.display = 'inline-block';
+            } else if (platform === "Windows" && app === "Hiddify") {
+                guideTextEl.innerHTML = "1. Скачайте Hiddify‑Windows‑Setup.<br>2. Запустите файл и завершите установку.";
+                installBtn.href = "https://github.com/hiddify/hiddify-app/releases/download/v2.5.7/Hiddify-Windows-Setup-x64.exe";
+                installBtn.style.display = 'inline-block';
+            } else if (platform === "macOS" && app === "Happ") {
+                guideTextEl.innerHTML = "1. Перейдите по ссылке для установки на ваше устройство macOS.<br>2. После установки откройте приложение и настройте VPN‑соединение.";
+                installBtn.href = "https://apps.apple.com/ru/app/happ-proxy-utility-plus/id6746188973"; // Ссылка для macOS
+                installBtn.style.display = 'inline-block';
+            } else if (platform === "Android" && app === "Happ") {
+                guideTextEl.innerHTML = "1. Перейдите по ссылке для установки на ваше устройство Android.<br>2. После установки откройте приложение и настройте VPN‑соединение.";
+                installBtn.href = "https://play.google.com/store/apps/details?id=com.happproxy"; // Ссылка для Android Happ
+                installBtn.style.display = 'inline-block';
+            } else if (platform === "Android" && app === "Clash Meta") {
+                guideTextEl.innerHTML = "1. Перейдите по ссылке для установки на ваше устройство Android.<br>2. После установки откройте приложение и настройте VPN‑соединение.";
+                installBtn.href = "https://f-droid.org/packages/com.github.metacubex.clash.meta"; // Ссылка для Android Clash Meta
+                installBtn.style.display = 'inline-block';
+            } else if (platform === "iOS" && app === "Happ") {
+                guideTextEl.innerHTML = "1. Перейдите по ссылке для установки на ваше устройство iOS.<br>2. После установки откройте приложение и настройте VPN‑соединение.";
+                installBtn.href = "https://apps.apple.com/ru/app/happ-proxy-utility-plus/id6746188973"; // Новая ссылка для iOS Happ
+                installBtn.style.display = 'inline-block';
+            } else if (platform === "iOS" && app === "Streisand") {
+                guideTextEl.innerHTML = "1. Перейдите по ссылке для установки на ваше устройство iOS.<br>2. После установки откройте приложение и настройте VPN‑соединение.";
+                installBtn.href = "https://apps.apple.com/ru/app/streisand/id6450534064"; // Ссылка для iOS Streisand
+                installBtn.style.display = 'inline-block';
+            } else if (platform === "Linux" && app === "Koala Clash") {
+                guideTextEl.innerHTML = "1. Скачайте Koala Clash.<br>2. Установите и настройте соединение на Linux.";
+                installBtn.href = "https://github.com/coolcoala/clash-verge-rev-lite/releases"; // Ссылка для Linux Koala Clash
+                installBtn.style.display = 'inline-block';
+            }
+
+            document.getElementById("instructionContainer").style.display = 'block';
+        }
+
+        function addSubscription() {
+            alert("Подписка добавлена! Откроется приложение...");
+            // Логика для открытия приложения вставки сертификата и т.п.
+        }
+
+        // Инициализация первичного выбора
+        updateAppOptions();
+    </script>
+
+</body>
+</html>
